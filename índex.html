@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>UniAnest PED</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root {
+  --primary: #014069;
+  --primary-light: #0a5a8f;
+  --secondary: #9ed1b7;
+  --danger: #eb445a;
+  --warning: #ffc409;
+  --success: #2dd36f;
+  --dark: #222428;
+  --medium: #92949c;
+  --light: #f4f5f8;
+  --white: #ffffff;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  background: var(--light);
+  color: var(--dark);
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+/* Header */
+.header {
+background: linear-gradient(135deg, var(–primary) 0%, var(–primary-light) 100%);
+color: white;
+padding: 16px 20px;
+display: flex;
+align-items: center;
+gap: 12px;
+position: sticky;
+top: 0;
+z-index: 100;
+box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.header .back-btn {
+background: rgba(255,255,255,0.2);
+border: none;
+color: white;
+width: 36px;
+height: 36px;
+border-radius: 50%;
+font-size: 20px;
+cursor: pointer;
+display: none;
+}
+.header .back-btn.show { display: flex; align-items: center; justify-content: center; }
+.header h1 { font-size: 18px; font-weight: 600; flex: 1; }
+.header .logo { width: 32px; height: 32px; border-radius: 6px; }
+
+/* Splash */
+.splash {
+position: fixed;
+top: 0; left: 0; right: 0; bottom: 0;
+background: linear-gradient(135deg, var(–primary) 0%, var(–primary-light) 100%);
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+z-index: 1000;
+transition: opacity 0.5s;
+}
+.splash.hide { opacity: 0; pointer-events: none; }
+.splash img { width: 120px; height: 120px; animation: pulse 1.5s infinite; }
+.splash h2 { color: white; margin-top: 20px; font-size: 28px; }
+.splash small { color: rgba(255,255,255,0.8); margin-top: 8px; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+/* Patient Bar */
+.patient-bar {
+background: white;
+padding: 12px 16px;
+margin: 12px;
+border-radius: 12px;
+box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+display: flex;
+align-items: center;
+gap: 12px;
+}
+.patient-bar .info { flex: 1; }
+.patient-bar .info small { color: var(–medium); font-size: 11px; }
+.patient-bar .info .values { font-weight: 600; color: var(–primary); font-size: 14px; }
+.patient-bar button {
+background: var(–primary);
+color: white;
+border: none;
+padding: 8px 16px;
+border-radius: 8px;
+font-size: 13px;
+cursor: pointer;
+}
+
+/* Modal */
+.modal-overlay {
+position: fixed;
+top: 0; left: 0; right: 0; bottom: 0;
+background: rgba(0,0,0,0.5);
+z-index: 200;
+display: none;
+align-items: center;
+justify-content: center;
+padding: 20px;
+}
+.modal-overlay.show { display: flex; }
+.modal {
+background: white;
+border-radius: 16px;
+width: 100%;
+max-width: 360px;
+overflow: hidden;
+animation: slideUp 0.3s;
+}
+@keyframes slideUp { from { transform: translateY(50px); opacity: 0; } }
+.modal-header {
+background: var(–primary);
+color: white;
+padding: 16px 20px;
+font-weight: 600;
+}
+.modal-body { padding: 20px; }
+.modal-body label { display: block; margin-bottom: 6px; font-size: 14px; color: var(–medium); }
+.modal-body input, .modal-body select {
+width: 100%;
+padding: 12px;
+border: 1px solid #ddd;
+border-radius: 8px;
+font-size: 16px;
+margin-bottom: 16px;
+}
+.modal-body .row { display: flex; gap: 12px; }
+.modal-body .row > div { flex: 1; }
+.modal-footer { padding: 16px 20px; display: flex; gap: 12px; }
+.modal-footer button {
+flex: 1;
+padding: 12px;
+border-radius: 8px;
+font-size: 15px;
+font-weight: 600;
+cursor: pointer;
+}
+.modal-footer .cancel { background: var(–light); border: none; color: var(–dark); }
+.modal-footer .confirm { background: var(–primary); border: none; color: white; }
+
+/* Categories Grid */
+.categories {
+padding: 12px;
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 12px;
+}
+.category-card {
+background: white;
+border-radius: 16px;
+padding: 20px 16px;
+text-align: center;
+box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+cursor: pointer;
+transition: transform 0.2s, box-shadow 0.2s;
+}
+.category-card:active { transform: scale(0.97); }
+.category-card img { width: 56px; height: 56px; margin-bottom: 12px; }
+.category-card .title { font-weight: 600; font-size: 14px; color: var(–dark); }
+
+/* List View */
+.list-view { padding: 12px; display: none; }
+.list-view.show { display: block; }
+.list-item {
+background: white;
+border-radius: 12px;
+padding: 16px;
+margin-bottom: 10px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+cursor: pointer;
+}
+.list-item:active { background: var(–light); }
+.list-item .text { font-weight: 500; }
+.list-item .arrow { color: var(–medium); font-size: 18px; }
+
+/* Content View */
+.content-view { padding: 12px; display: none; }
+.content-view.show { display: block; }
+
+/* Tables */
+.data-table {
+width: 100%;
+background: white;
+border-radius: 12px;
+overflow: hidden;
+box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+margin-bottom: 16px;
+}
+.data-table table { width: 100%; border-collapse: collapse; }
+.data-table th {
+background: var(–primary);
+color: white;
+padding: 12px 10px;
+font-size: 13px;
+font-weight: 600;
+text-align: left;
+}
+.data-table td {
+padding: 12px 10px;
+font-size: 13px;
+border-bottom: 1px solid #eee;
+}
+.data-table tr:nth-child(even) td { background: #f9f9fb; }
+.data-table tr:last-child td { border-bottom: none; }
+
+/* Dose Card */
+.dose-card {
+background: white;
+border-radius: 12px;
+padding: 16px;
+margin-bottom: 12px;
+box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.dose-card .header-info {
+background: linear-gradient(135deg, var(–secondary) 0%, #7bc4a0 100%);
+margin: -16px -16px 16px -16px;
+padding: 12px 16px;
+border-radius: 12px 12px 0 0;
+}
+.dose-card .header-info small { color: rgba(0,0,0,0.6); font-size: 11px; }
+.dose-card .header-info .params { font-weight: 600; color: var(–danger); }
+.dose-row {
+display: flex;
+justify-content: space-between;
+padding: 10px 0;
+border-bottom: 1px solid #eee;
+}
+.dose-row:last-child { border-bottom: none; }
+.dose-row .label { color: var(–medium); font-size: 13px; }
+.dose-row .value { font-weight: 600; color: var(–primary); font-size: 14px; }
+
+/* RCP Drug Table */
+.rcp-table {
+background: white;
+border-radius: 12px;
+overflow-x: auto;
+box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+margin-bottom: 16px;
+}
+.rcp-table table { min-width: 500px; border-collapse: collapse; }
+.rcp-table th {
+background: var(–primary);
+color: white;
+padding: 12px 8px;
+font-size: 12px;
+text-align: center;
+}
+.rcp-table td {
+padding: 10px 8px;
+font-size: 12px;
+border-bottom: 1px solid #eee;
+text-align: center;
+}
+.rcp-table tr:nth-child(even) td { background: #f9f9fb; }
+
+/* RCP Images */
+.rcp-images { text-align: center; margin: 20px 0; }
+.rcp-images img { max-width: 250px; border-radius: 12px; margin: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+.rcp-images .label {
+background: var(–primary);
+color: white;
+display: inline-block;
+padding: 6px 16px;
+border-radius: 20px;
+font-size: 13px;
+margin-bottom: 8px;
+}
+
+/* Footnotes */
+.footnotes {
+background: #fff9e6;
+border-left: 4px solid var(–warning);
+padding: 12px 16px;
+border-radius: 0 8px 8px 0;
+margin-top: 12px;
+font-size: 12px;
+color: #665500;
+}
+.footnotes .danger { color: var(–danger); font-weight: 600; }
+.footnotes div { margin-bottom: 4px; }
+
+/* Legend */
+.legend {
+background: white;
+border-radius: 12px;
+padding: 16px;
+margin-top: 16px;
+box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.legend .title { font-weight: 600; margin-bottom: 8px; }
+.legend div { font-size: 13px; margin-bottom: 4px; }
+
+/* Color indicators */
+.primary-square { color: var(–primary); }
+.warning-square { color: var(–warning); }
+.primary { color: var(–primary); }
+.warning { color: #b38f00; }
+.danger { color: var(–danger); }
+
+/* PDF Viewer */
+.pdf-links { padding: 12px; }
+.pdf-link {
+background: white;
+border-radius: 12px;
+padding: 20px;
+margin-bottom: 12px;
+display: flex;
+align-items: center;
+gap: 16px;
+box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+cursor: pointer;
+text-decoration: none;
+color: var(–dark);
+}
+.pdf-link:active { background: var(–light); }
+.pdf-link .icon {
+width: 48px;
+height: 48px;
+background: var(–danger);
+border-radius: 12px;
+display: flex;
+align-items: center;
+justify-content: center;
+color: white;
+font-size: 20px;
+}
+.pdf-link .text { flex: 1; }
+.pdf-link .text .title { font-weight: 600; }
+.pdf-link .text .subtitle { font-size: 12px; color: var(–medium); }
+
+/* Home button */
+.home-fab {
+position: fixed;
+bottom: 20px;
+right: 20px;
+width: 56px;
+height: 56px;
+background: var(–primary);
+color: white;
+border: none;
+border-radius: 50%;
+font-size: 24px;
+box-shadow: 0 4px 12px rgba(1, 64, 105, 0.4);
+cursor: pointer;
+z-index: 50;
+}
+
+/* Responsive */
+@media (min-width: 600px) {
+.categories { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+
+</head>
+<body>
+
+<!-- Splash Screen -->
+
+<div class="splash" id="splash">
+  <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%239ed1b7'/%3E%3Cpath d='M50 20 L50 80 M20 50 L80 50' stroke='white' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E" alt="Logo">
+  <h2>UniAnestPed</h2>
+  <small>PPGMED - UNIRIO</small>
+</div>
+
+<!-- Header -->
+
+<div class="header">
+  <button class="back-btn" id="backBtn" onclick="goBack()">←</button>
+  <h1 id="headerTitle">UniAnest PED</h1>
+</div>
+
+<!-- Patient Bar -->
+
+<div class="patient-bar">
+  <div class="info">
+    <small>Parâmetros do Paciente</small>
+    <div class="values" id="patientInfo">Toque para configurar</div>
+  </div>
+  <button onclick="openModal()">Editar</button>
+</div>
+
+<!-- Modal -->
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">Dados do Paciente</div>
+    <div class="modal-body">
+      <label>Idade</label>
+      <div class="row">
+        <div>
+          <input type="number" id="ageValue" placeholder="0" min="0" max="18">
+        </div>
+        <div>
+          <select id="ageUnit">
+            <option value="meses">Meses</option>
+            <option value="anos" selected>Anos</option>
+          </select>
+        </div>
+      </div>
+      <label>Peso (kg)</label>
+      <input type="number" id="weightInput" placeholder="Ex: 25" min="1" max="150" step="0.1">
+    </div>
+    <div class="modal-footer">
+      <button class="cancel" onclick="closeModal()">Cancelar</button>
+      <button class="confirm" onclick="savePatient()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Main Categories -->
+
+<div class="categories" id="categoriesView">
+  <div class="category-card" onclick="showCategory('jejum')">
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23e3f2fd'/%3E%3Cpath d='M30 70 Q50 30 70 70' stroke='%23014069' stroke-width='4' fill='none'/%3E%3Ccircle cx='50' cy='45' r='8' fill='%23014069'/%3E%3C/svg%3E" alt="">
+    <div class="title">Jejum</div>
+  </div>
+  <div class="category-card" onclick="showCategory('premedicacao')">
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23fff3e0'/%3E%3Crect x='35' y='25' width='30' height='50' rx='8' fill='%23ff9800'/%3E%3Crect x='40' y='30' width='20' height='10' fill='white'/%3E%3C/svg%3E" alt="">
+    <div class="title">Pré-medicação</div>
+  </div>
+  <div class="category-card" onclick="showCategory('viaAerea')">
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23e8f5e9'/%3E%3Cellipse cx='35' cy='50' rx='15' ry='25' fill='%234caf50'/%3E%3Cellipse cx='65' cy='50' rx='15' ry='25' fill='%234caf50'/%3E%3C/svg%3E" alt="">
+    <div class="title">Via Aérea</div>
+  </div>
+  <div class="category-card" onclick="showCategory('reposicao')">
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23fce4ec'/%3E%3Cpath d='M50 25 L65 50 L50 75 L35 50 Z' fill='%23e91e63'/%3E%3Ccircle cx='50' cy='50' r='8' fill='white'/%3E%3C/svg%3E" alt="">
+    <div class="title">Reposição Volêmica</div>
+  </div>
+  <div class="category-card" onclick="showCategory('drogas')">
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23e1f5fe'/%3E%3Crect x='25' y='40' width='50' height='25' rx='12' fill='%2303a9f4'/%3E%3Crect x='35' y='35' width='30' height='35' rx='6' fill='%230288d1'/%3E%3C/svg%3E" alt="">
+    <div class="title">Drogas</div>
+  </div>
+  <div class="category-card" onclick="showCategory('rcp')">
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23ffebee'/%3E%3Cpath d='M50 75 L30 55 Q20 40 35 30 Q50 25 50 40 Q50 25 65 30 Q80 40 70 55 Z' fill='%23f44336'/%3E%3C/svg%3E" alt="">
+    <div class="title">RCP</div>
+  </div>
+  <div class="category-card" onclick="showCategory('algoritmos')">
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23f3e5f5'/%3E%3Crect x='35' y='20' width='30' height='20' rx='4' fill='%239c27b0'/%3E%3Crect x='25' y='55' width='20' height='15' rx='3' fill='%239c27b0'/%3E%3Crect x='55' y='55' width='20' height='15' rx='3' fill='%239c27b0'/%3E%3Cpath d='M50 40 L50 50 M50 50 L35 55 M50 50 L65 55' stroke='%239c27b0' stroke-width='2'/%3E%3C/svg%3E" alt="">
+    <div class="title">Algoritmos RCP</div>
+  </div>
+  <div class="category-card" onclick="showCategory('sinaisVitais')">
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23fff8e1'/%3E%3Cpath d='M20 50 L35 50 L40 30 L50 70 L60 40 L65 50 L80 50' stroke='%23ffc107' stroke-width='4' fill='none'/%3E%3C/svg%3E" alt="">
+    <div class="title">Sinais Vitais</div>
+  </div>
+</div>
+
+<!-- List View (Subcategories) -->
+
+<div class="list-view" id="listView"></div>
+
+<!-- Content View -->
+
+<div class="content-view" id="contentView"></div>
+
+<!-- Home Button -->
+
+<button class="home-fab" onclick="goHome()">🏠</button>
+
+<script>
+// App State
+let patient = { age: 0, ageUnit: 'anos', weight: 0 };
+let currentView = 'home';
+let viewHistory = [];
+
+// Data
+const DATA = {
+  jejum: {
+    title: 'Jejum',
+    type: 'table',
+    headers: ['Razão', 'Tempo'],
+    rows: [
+      ['Líquidos claros ¹', '2H'],
+      ['Leite materno', '4H'],
+      ['Fórmula infantil ²', '6H'],
+      ['Refeição leve ³', '6H'],
+      ['Refeição completa', '8H']
+    ],
+    footnotes: [
+      '¹ água, chá, gelatina, café, suco sem resíduo',
+      '² sem espessantes',
+      '³ líquidos claros + torradas / biscoito água e sal'
+    ]
+  },
+  premedicacao: {
+    title: 'Pré-medicação',
+    type: 'dosage',
+    headers: ['Droga', 'VO', 'IN', 'IM'],
+    rows: [
+      ['Midazolam ¹', '0,5mg/kg', '0,3mg/kg', '-'],
+      ['Clonidina ²', '4mcg/kg', '2mcg/kg', '-'],
+      ['Dexmedetomidina ²', '2mcg/kg', '2mcg/kg', '-'],
+      ['Ketamina', '5-8mg/kg', '2-4mg/kg', '5mg/kg']
+    ],
+    footnotes: [
+      '¹ Dose máxima de 20mg',
+      '² Dose máxima de 200mcg',
+      'VO: Via oral | IN: Intranasal | IM: Intramuscular'
+    ]
+  },
+  viaAerea: {
+    title: 'Via Aérea',
+    type: 'submenu',
+    items: [
+      { id: 'tot', label: 'Tubo Orotraqueal' },
+      { id: 'ml', label: 'Máscara Laríngea' }
+    ]
+  },
+  tot: {
+    title: 'Tubo Orotraqueal',
+    type: 'table',
+    headers: ['Idade', 'TOT', 'Inserção (cm)', 'Lâmina'],
+    rows: [
+      ['RN', '3,0/3,5', '9-10', '0'],
+      ['1-12 meses', '3,5/4,0', '10,5-12', '1'],
+      ['1 ano', '4,0', '12,5-13,5', '1/2'],
+      ['2 anos', '4,5', '13,5', '2'],
+      ['4 anos', '5,0', '14', '2'],
+      ['6 anos', '5,5', '15', '2/3'],
+      ['10 anos', '6,5', '17', '3'],
+      ['12 anos', '6,5/7,0', '18', '4']
+    ],
+    footnotes: ['* Posição do TOT no lábio superior']
+  },
+  ml: {
+    title: 'Máscara Laríngea',
+    type: 'table',
+    headers: ['Peso (kg)', 'Tamanho', 'Volume Cuff'],
+    rows: [
+      ['< 5kg', '1', '4ml'],
+      ['5-10kg', '1,5', '7ml'],
+      ['10-20kg', '2', '10ml'],
+      ['20-30kg', '2,5', '14ml'],
+      ['30-50kg', '3', '20ml'],
+      ['50-70kg', '4', '30ml'],
+      ['>70kg', '5', '40ml']
+    ],
+    footnotes: []
+  },
+  reposicao: {
+    title: 'Reposição Volêmica',
+    type: 'submenu',
+    items: [
+      { id: 'cristaloides', label: 'Cristalóides' },
+      { id: 'hemoderivados', label: 'Hemoderivados' }
+    ]
+  },
+  cristaloides: {
+    title: 'Cristalóides',
+    type: 'table',
+    headers: ['Peso (kg)', 'Necessidade hídrica horária'],
+    rows: [
+      ['<10kg', '4ml/kg'],
+      ['10-20kg', '40ml + 2ml/kg acima de 10kg'],
+      ['>20kg', '60ml + 1ml/kg acima de 20kg']
+    ],
+    footnotes: []
+  },
+  hemoderivados: {
+    title: 'Hemoderivados',
+    type: 'table',
+    headers: ['Categoria', 'Dose', 'Efeito'],
+    rows: [
+      ['Hemácias', '10-15ml/kg', '⬆️ Hb em 2-3g/dl'],
+      ['Plaquetas', '5-10ml/kg', '⬆️ Plaq 50-100.000'],
+      ['Plasma', '10-20ml/kg', '⬆️ Fat Coag 20-30%'],
+      ['Crioprecipitado', '0,1-0,2U/kg', '⬆️ Fibrin 60-100mg/dl']
+    ],
+    footnotes: []
+  },
+  drogas: {
+    title: 'Drogas',
+    type: 'submenu',
+    items: [
+      { id: 'hipnoticos', label: 'Hipnóticos' },
+      { id: 'opioides', label: 'Opióides' },
+      { id: 'bnm', label: 'Bloqueadores Neuromusculares' },
+      { id: 'inalatorios', label: 'Anestésicos Inalatórios (CAM)' },
+      { id: 'locais', label: 'Anestésicos Locais' },
+      { id: 'antibioticos', label: 'Antibióticos' },
+      { id: 'analgesicos', label: 'Analgésicos' },
+      { id: 'antieméticos', label: 'Antieméticos' },
+      { id: 'vasoativas', label: 'Drogas Vasoativas' },
+      { id: 'outros', label: 'Outros' }
+    ]
+  },
+  hipnoticos: {
+    title: 'Hipnóticos',
+    type: 'dosage',
+    headers: ['Droga', 'Dose'],
+    rows: [
+      ['Propofol', '2-3mg/kg'],
+      ['Ketamina', '1-2mg/kg'],
+      ['Etomidato', '0,2-0,3mg/kg'],
+      ['Midazolam', '0,1-0,4mg/kg']
+    ],
+    footnotes: []
+  },
+  opioides: {
+    title: 'Opióides',
+    type: 'dosage',
+    headers: ['Droga', 'Dose'],
+    rows: [
+      ['Fentanil', '1-5mcg/kg'],
+      ['Alfentanil', '10-50mcg/kg'],
+      ['Sufentanil', '0,1-0,5mcg/kg']
+    ],
+    footnotes: []
+  },
+  bnm: {
+    title: 'Bloqueadores Neuromusculares',
+    type: 'dosage',
+    headers: ['BNM', 'Dose'],
+    rows: [
+      ['Atracúrio', '0,5mg/kg'],
+      ['Cisatracúrio', '0,1mg/kg'],
+      ['Rocurônio', '0,6-1,2mg/kg'],
+      ['Vecurônio', '0,1mg/kg'],
+      ['Succinil-Colina', '1-2mg/kg']
+    ],
+    footnotes: [],
+    extra: {
+      title: 'Reversão',
+      rows: [
+        ['Atropina + Neostigmina', '0,02mg/kg + 0,04mg/kg'],
+        ['Sugamadex', '2-16mg/kg']
+      ]
+    }
+  },
+  inalatorios: {
+    title: 'Anestésicos Inalatórios (CAM)',
+    type: 'table',
+    headers: ['Idade', 'Sevoflurano', 'Isoflurano', 'Desflurano'],
+    rows: [
+      ['< 1 mês', '3,3', '1,6', '9,2'],
+      ['1-6 meses', '3,2', '1,9', '9,4'],
+      ['6-12 meses', '2,5', '1,8', '9,9'],
+      ['1-3 anos', '2,5', '1,6', '8,7'],
+      ['3-5 anos', '2,5', '1,6', '8,6'],
+      ['5-12 anos', '2,5', '1,6', '8']
+    ],
+    footnotes: []
+  },
+  locais: {
+    title: 'Anestésicos Locais',
+    type: 'table',
+    headers: ['Anestésico', 'Conc.', 'S/ Vaso', 'C/ Vaso'],
+    rows: [
+      ['Lidocaína', '0,25-2%', '5mg/kg', '10mg/kg'],
+      ['Bupivacaína', '0,125-0,5%', '2mg/kg', '3mg/kg'],
+      ['Levobupivacaína', '0,125-0,5%', '3mg/kg', '4mg/kg'],
+      ['Ropivacaína', '0,1-1%', '3mg/kg', '-']
+    ],
+    footnotes: ['S/ Vaso: Sem Vasoconstrictor', 'C/ Vaso: Com Vasoconstrictor']
+  },
+  antibioticos: {
+    title: 'Antibióticos',
+    type: 'dosage',
+    headers: ['Antibiótico', 'Dose inicial', 'Dose adicional'],
+    rows: [
+      ['Cefazolina', '50mg/kg', '25mg/kg a cada 4h'],
+      ['Amoxi + Clav', '25mg/kg', '25mg/kg a cada 3h'],
+      ['Gentamicina', '2,5mg/kg', '-'],
+      ['Clindamicina', '20mg/kg', '-'],
+      ['Metronidazol', '10mg/kg', '-'],
+      ['Vancomicina', '15mg/kg', '-']
+    ],
+    footnotes: [
+      '⚠️ Cefazolina: Max 2g inicial, 1g adicional',
+      '⚠️ Amoxi+Clav: Max 1g',
+      '⚠️ Clindamicina: Max 900mg',
+      '⚠️ Metronidazol: Max 500mg, vazão max 5ml/min'
+    ]
+  },
+  analgesicos: {
+    title: 'Analgésicos',
+    type: 'dosage',
+    headers: ['Droga', 'Dose'],
+    rows: [
+      ['Paracetamol (P<10kg)', '7,5mg/kg'],
+      ['Paracetamol (P≥10kg)', '15mg/kg'],
+      ['Dipirona', '30-50mg/kg'],
+      ['Cetorolaco', '0,5mg/kg'],
+      ['Tramadol', '1-2mg/kg'],
+      ['Morfina', '0,1mg/kg']
+    ],
+    footnotes: []
+  },
+  antieméticos: {
+    title: 'Antieméticos',
+    type: 'dosage',
+    headers: ['Antiemético', 'Dose'],
+    rows: [
+      ['Dexametasona', '0,15mg/kg'],
+      ['Ondasetrona', '0,15mg/kg'],
+      ['Droperidol', '0,05mg/kg']
+    ],
+    footnotes: ['Droperidol: Dose máxima 1,25mg']
+  },
+  vasoativas: {
+    title: 'Drogas Vasoativas',
+    type: 'table',
+    headers: ['Droga', 'Dose por minuto'],
+    rows: [
+      ['Adrenalina', '0,1-1mcg/kg'],
+      ['Dobutamina', '2-20mcg/kg'],
+      ['Noradrenalina', '0,1-2mcg/kg'],
+      ['Nitroprussiato', '0,3-1mcg/kg']
+    ],
+    footnotes: []
+  },
+  outros: {
+    title: 'Outros',
+    type: 'dosage',
+    headers: ['Droga', 'Dose'],
+    rows: [
+      ['Flumazenil ¹', '0,01mg/kg'],
+      ['Naloxona ²', '0,005mg/kg'],
+      ['Furosemida', '0,25-1mg/kg'],
+      ['Manitol', '200-1000mg/kg'],
+      ['Ranitidina', '1,5mg/kg'],
+      ['Difenidramina', '1,25mg/kg'],
+      ['Hidrocortisona', '0,66-4mg/kg'],
+      ['Sulfato Magnésio ³', '25mg/kg']
+    ],
+    footnotes: [
+      '¹ Repetir 1/1min até max 0,05mg/kg ou 1mg',
+      '² Repetir cada 2-3min até reversão',
+      '³ Máximo 2g'
+    ]
+  },
+  rcp: {
+    title: 'Reanimação Cardiopulmonar',
+    type: 'submenu',
+    items: [
+      { id: 'compressoes', label: 'Compressões Torácicas' },
+      { id: 'rcpDrogas', label: 'Drogas' },
+      { id: 'choque', label: 'Cardioversão/Desfibrilação' }
+    ]
+  },
+  compressoes: {
+    title: 'Compressões Torácicas',
+    type: 'rcp-compress'
+  },
+  rcpDrogas: {
+    title: 'Drogas - RCP',
+    type: 'rcp-drugs'
+  },
+  choque: {
+    title: 'Cardioversão / Desfibrilação',
+    type: 'multi-table',
+    tables: [
+      {
+        title: 'Cardioversão',
+        headers: ['Ação', 'Carga'],
+        rows: [
+          ['1º Choque', '0,5-1J/kg'],
+          ['2º Choque', '2J/kg']
+        ]
+      },
+      {
+        title: 'Desfibrilação',
+        headers: ['Ação', 'Carga'],
+        rows: [
+          ['1º Choque', '2J/kg'],
+          ['2º Choque', '4J/kg'],
+          ['Subsequentes', '>4J/kg']
+        ],
+        footnotes: ['Carga Máxima: 10J/kg ou 360J (mono) / 200J (bifásico)']
+      }
+    ]
+  },
+  algoritmos: {
+    title: 'Algoritmos de RCP',
+    type: 'pdf-list',
+    items: [
+      { label: 'Parada Cardiorrespiratória', file: '18.pdf' },
+      { label: 'Bradicardia', file: '19.pdf' },
+      { label: 'Taquicardia', file: '20.pdf' }
+    ]
+  },
+  sinaisVitais: {
+    title: 'Sinais Vitais',
+    type: 'table',
+    headers: ['Idade', 'FC acordado', 'FC dormindo', 'PAS', 'PAD', 'Hipotensão', 'FR'],
+    rows: [
+      ['< 1 mês', '85-190', '80-160', '60-75', '30-45', '<60', '30-60'],
+      ['1-12 meses', '85-190', '80-160', '70-105', '35-55', '<70', '30-60'],
+      ['1-2 anos', '100-190', '75-160', '85-105', '40-60', '<72', '24-40'],
+      ['2-3 anos', '100-140', '60-90', '85-105', '40-65', '<74', '24-40'],
+      ['3-10 anos', '60-140', '60-90', '95-115', '55-75', '<70+(id×2)', '18-30'],
+      ['> 10 anos', '60-100', '50-90', '110-130', '65-85', '<90', '12-16']
+    ],
+    footnotes: []
+  }
+};
+
+// RCP specific data
+const RCP_DRUGS = [
+  { drug: 'Adenosina', indication: 'Taq. Supraventricular', doses: ['1ª: 0,1mg/kg (Max 6mg)', '2ª: 0,2mg/kg (Max 12mg)'] },
+  { drug: 'Amiodarona', indication: 'Taquiarritmia', doses: ['5mg/kg em 20-60min'] },
+  { drug: 'Atropina', indication: 'Bradicardia', doses: ['IV: 0,02mg/kg (Max 0,5mg)', 'IT: 0,03mg/kg (Max 0,5mg)'] },
+  { drug: 'Epinefrina', indication: 'Parada cardíaca', doses: ['IV: 0,01mg/kg (Max 1mg)', 'IT: 0,1mg/kg (Max 2,5mg)'] },
+  { drug: 'Lidocaína', indication: 'Choque', doses: ['IV: 1mg/kg (Max 100mg)', 'IT: 2-3mg/kg (Max 100mg)'] },
+  { drug: 'Sulfato Mg', indication: 'Torsades/Asma', doses: ['20-50mg/kg em 10-15min (Max 2g)'] },
+  { drug: 'Procainamida', indication: 'Taquiarritmia', doses: ['15mg/kg em 30-60min'] },
+  { drug: 'Bicarbonato Na', indication: 'Acidose/Hipercalemia', doses: ['1mEq/kg (Max 50mEq)'] }
+];
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('hide');
+  }, 1500);
+  loadPatient();
+});
+
+// Patient functions
+function loadPatient() {
+  const saved = localStorage.getItem('unianestPedPatient');
+  if (saved) {
+    patient = JSON.parse(saved);
+    updatePatientDisplay();
+  }
+}
+
+function updatePatientDisplay() {
+  const info = document.getElementById('patientInfo');
+  if (patient.weight > 0) {
+    const ageText = patient.age + ' ' + patient.ageUnit;
+    info.textContent = `Idade: ${ageText} | Peso: ${patient.weight}kg`;
+  } else {
+    info.textContent = 'Toque para configurar';
+  }
+}
+
+function openModal() {
+  document.getElementById('ageValue').value = patient.age || '';
+  document.getElementById('ageUnit').value = patient.ageUnit || 'anos';
+  document.getElementById('weightInput').value = patient.weight || '';
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+
+function savePatient() {
+  patient.age = parseInt(document.getElementById('ageValue').value) || 0;
+  patient.ageUnit = document.getElementById('ageUnit').value;
+  patient.weight = parseFloat(document.getElementById('weightInput').value) || 0;
+  localStorage.setItem('unianestPedPatient', JSON.stringify(patient));
+  updatePatientDisplay();
+  closeModal();
+  // Refresh current view if showing dosage
+  if (currentView !== 'home') {
+    showCategory(currentView);
+  }
+}
+
+// Navigation
+function showCategory(id) {
+  viewHistory.push(currentView);
+  currentView = id;
+  
+  const data = DATA[id];
+  if (!data) return;
+  
+  document.getElementById('headerTitle').textContent = data.title;
+  document.getElementById('backBtn').classList.add('show');
+  document.getElementById('categoriesView').style.display = 'none';
+  
+  const listView = document.getElementById('listView');
+  const contentView = document.getElementById('contentView');
+  
+  listView.classList.remove('show');
+  contentView.classList.remove('show');
+  
+  if (data.type === 'submenu') {
+    renderSubmenu(data, listView);
+    listView.classList.add('show');
+  } else {
+    renderContent(data, contentView);
+    contentView.classList.add('show');
+  }
+}
+
+function goBack() {
+  if (viewHistory.length > 0) {
+    const prev = viewHistory.pop();
+    if (prev === 'home') {
+      goHome();
+    } else {
+      currentView = prev;
+      showCategory(prev);
+      viewHistory.pop(); // Remove duplicate
+    }
+  } else {
+    goHome();
+  }
+}
+
+function goHome() {
+  currentView = 'home';
+  viewHistory = [];
+  document.getElementById('headerTitle').textContent = 'UniAnest PED';
+  document.getElementById('backBtn').classList.remove('show');
+  document.getElementById('categoriesView').style.display = 'grid';
+  document.getElementById('listView').classList.remove('show');
+  document.getElementById('contentView').classList.remove('show');
+}
+
+// Render functions
+function renderSubmenu(data, container) {
+  container.innerHTML = data.items.map(item => `
+    <div class="list-item" onclick="showCategory('${item.id}')">
+      <span class="text">${item.label}</span>
+      <span class="arrow">›</span>
+    </div>
+  `).join('');
+}
+
+function renderContent(data, container) {
+  let html = '';
+  
+  // Patient info card for dosage views
+  if (data.type === 'dosage' && patient.weight > 0) {
+    html += renderDoseCard(data);
+  } else if (data.type === 'table' || data.type === 'dosage') {
+    html += renderTable(data);
+  } else if (data.type === 'multi-table') {
+    html += data.tables.map(t => `
+      <h3 style="margin: 16px 0 8px; color: var(--primary);">${t.title}</h3>
+      ${renderSimpleTable(t)}
+      ${t.footnotes ? `<div class="footnotes">${t.footnotes.map(f => `<div>${f}</div>`).join('')}</div>` : ''}
+    `).join('');
+  } else if (data.type === 'rcp-compress') {
+    html += renderRcpCompress();
+  } else if (data.type === 'rcp-drugs') {
+    html += renderRcpDrugs();
+  } else if (data.type === 'pdf-list') {
+    html += renderPdfList(data);
+  }
+  
+  // Extra sections (like reversão)
+  if (data.extra) {
+    html += `<h3 style="margin: 20px 0 8px; color: var(--primary);">${data.extra.title}</h3>`;
+    html += `<div class="data-table"><table>
+      <tr>${['Droga', 'Dose'].map(h => `<th>${h}</th>`).join('')}</tr>
+      ${data.extra.rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}
+    </table></div>`;
+  }
+  
+  // Footnotes
+  if (data.footnotes && data.footnotes.length > 0) {
+    html += `<div class="footnotes">${data.footnotes.map(f => `<div>${f}</div>`).join('')}</div>`;
+  }
+  
+  container.innerHTML = html;
+}
+
+function renderTable(data) {
+  return `<div class="data-table">
+    <table>
+      <tr>${data.headers.map(h => `<th>${h}</th>`).join('')}</tr>
+      ${data.rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}
+    </table>
+  </div>`;
+}
+
+function renderSimpleTable(t) {
+  return `<div class="data-table">
+    <table>
+      <tr>${t.headers.map(h => `<th>${h}</th>`).join('')}</tr>
+      ${t.rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}
+    </table>
+  </div>`;
+}
+
+function renderDoseCard(data) {
+  const ageText = patient.age + ' ' + patient.ageUnit;
+  let html = `
+    <div class="dose-card">
+      <div class="header-info">
+        <small>Parâmetros do paciente</small>
+        <div class="params">Idade: ${ageText} | Peso: ${patient.weight}kg</div>
+      </div>
+      ${data.rows.map(row => {
+        const calculated = calculateDose(row[1], patient.weight);
+        return `<div class="dose-row">
+          <span class="label">${row[0]}</span>
+          <span class="value">${calculated}</span>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+  
+  // Also show the reference table
+  html += `<h4 style="margin: 16px 0 8px; color: var(--medium);">Tabela de Referência</h4>`;
+  html += renderTable(data);
+  
+  return html;
+}
+
+function calculateDose(doseStr, weight) {
+  // Parse dose string like "2-3mg/kg" or "0,5mg/kg"
+  const match = doseStr.match(/([\d,\.]+)(?:-([\d,\.]+))?(\w+)\/kg/);
+  if (!match) return doseStr;
+  
+  const min = parseFloat(match[1].replace(',', '.'));
+  const max = match[2] ? parseFloat(match[2].replace(',', '.')) : null;
+  const unit = match[3];
+  
+  if (max) {
+    const minDose = (min * weight).toFixed(1);
+    const maxDose = (max * weight).toFixed(1);
+    return `${minDose} - ${maxDose} ${unit}`;
+  } else {
+    const dose = (min * weight).toFixed(1);
+    return `${dose} ${unit}`;
+  }
+}
+
+function renderRcpCompress() {
+  const ageInMonths = patient.ageUnit === 'meses' ? patient.age : patient.age * 12;
+  const isBaby = ageInMonths < 12;
+  const ageText = patient.age + ' ' + patient.ageUnit;
+  
+  let html = '';
+  
+  if (patient.weight > 0) {
+    html += `<div class="dose-card">
+      <div class="header-info">
+        <small>Parâmetros do paciente</small>
+        <div class="params">Idade: ${ageText} | Peso: ${patient.weight}kg</div>
+      </div>
+      <div class="dose-row">
+        <span class="label">Atropina (0,02mg/kg)</span>
+        <span class="value">${(0.02 * patient.weight).toFixed(2)} mg</span>
+      </div>
+      <div class="dose-row">
+        <span class="label">Epinefrina (0,01mg/kg)</span>
+        <span class="value">${(0.01 * patient.weight).toFixed(2)} mg</span>
+      </div>
+    </div>`;
+  }
+  
+  if (isBaby || patient.weight === 0) {
+    html += `
+      <div class="dose-card">
+        <h3 style="color: var(--primary); margin-bottom: 12px;">Lactente (< 12 meses)</h3>
+        <div class="dose-row"><span class="label">Frequência</span><span class="value">100-120/min</span></div>
+        <div class="dose-row"><span class="label">Profundidade</span><span class="value">4 cm (1,5")</span></div>
+        <div class="dose-row"><span class="label">Relação C:V (1 socorrista)</span><span class="value">30:2</span></div>
+        <div class="dose-row"><span class="label">Relação C:V (2 socorristas)</span><span class="value">15:2</span></div>
+        <div class="rcp-images">
+          <div><div class="label">1 Socorrista</div></div>
+          <div style="background:#f5f5f5;padding:20px;border-radius:12px;margin:8px 0;">
+            <div style="font-size:40px;">👆👆</div>
+            <small>2 dedos no esterno</small>
+          </div>
+          <div><div class="label">2 Socorristas</div></div>
+          <div style="background:#f5f5f5;padding:20px;border-radius:12px;margin:8px 0;">
+            <div style="font-size:40px;">👍👍</div>
+            <small>Técnica dos 2 polegares</small>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  
+  if (!isBaby || patient.weight === 0) {
+    html += `
+      <div class="dose-card">
+        <h3 style="color: var(--primary); margin-bottom: 12px;">Criança (≥ 1 ano)</h3>
+        <div class="dose-row"><span class="label">Frequência</span><span class="value">100-120/min</span></div>
+        <div class="dose-row"><span class="label">Profundidade</span><span class="value">5 cm (2")</span></div>
+        <div class="dose-row"><span class="label">Relação C:V (1 socorrista)</span><span class="value">30:2</span></div>
+        <div class="dose-row"><span class="label">Relação C:V (2 socorristas)</span><span class="value">15:2</span></div>
+        <div class="rcp-images">
+          <div style="background:#f5f5f5;padding:20px;border-radius:12px;margin:8px 0;">
+            <div style="font-size:40px;">🤚</div>
+            <small>1 ou 2 mãos no esterno</small>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+  
+  return html;
+}
+
+function renderRcpDrugs() {
+  const ageText = patient.age + ' ' + patient.ageUnit;
+  
+  let html = '';
+  
+  if (patient.weight > 0) {
+    html += `<div class="dose-card">
+      <div class="header-info">
+        <small>Doses calculadas para o paciente</small>
+        <div class="params">Idade: ${ageText} | Peso: ${patient.weight}kg</div>
+      </div>
+      <div class="dose-row">
+        <span class="label">Atropina IV</span>
+        <span class="value">${Math.min(0.02 * patient.weight, 0.5).toFixed(2)} mg (Max 0,5mg)</span>
+      </div>
+      <div class="dose-row">
+        <span class="label">Epinefrina IV</span>
+        <span class="value">${Math.min(0.01 * patient.weight, 1).toFixed(2)} mg (Max 1mg)</span>
+      </div>
+    </div>`;
+  }
+  
+  html += `<div class="rcp-table"><table>
+    <tr>
+      <th>Droga</th>
+      <th>Indicação</th>
+      <th>Dose</th>
+    </tr>
+    ${RCP_DRUGS.map(d => `
+      <tr>
+        <td><strong>${d.drug}</strong></td>
+        <td>${d.indication}</td>
+        <td>${d.doses.join('<br>')}</td>
+      </tr>
+    `).join('')}
+  </table></div>`;
+  
+  html += `<div class="legend">
+    <div class="title">Legenda</div>
+    <div>IV: Intravenoso</div>
+    <div>IT: Intratraqueal</div>
+  </div>`;
+  
+  return html;
+}
+
+function renderPdfList(data) {
+  return `<div class="pdf-links">
+    ${data.items.map(item => `
+      <div class="pdf-link" onclick="alert('PDF: ${item.label}\\n\\nEm um ambiente real, este PDF seria aberto.')">
+        <div class="icon">📄</div>
+        <div class="text">
+          <div class="title">${item.label}</div>
+          <div class="subtitle">Toque para visualizar</div>
+        </div>
+        <span style="color: var(--medium);">›</span>
+      </div>
+    `).join('')}
+  </div>`;
+}
+
+// Close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+
+</body>
+</html>
